@@ -1,0 +1,43 @@
+--=====================================================
+----Question 1
+--======================================================
+SELECT
+    T1.OrderID,
+    T1.CustomerName,
+    T2.value AS Product
+FROM
+    ProductDetail AS T1
+CROSS APPLY
+    STRING_SPLIT(T1.Products, ',') AS T2;
+
+
+    --====================================================
+    --Question 2
+--=========================================================
+-- Step 1: Create the new table for order information
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY,
+    CustomerName VARCHAR(255)
+);
+
+-- Step 2: Insert the unique order details (OrderID and CustomerName) into the new Orders table
+INSERT INTO Orders (OrderID, CustomerName)
+SELECT DISTINCT OrderID, CustomerName
+FROM OrderDetails;
+
+-- Step 3: Create the new table for line-item details
+CREATE TABLE OrderItems (
+    OrderID INT,
+    Product VARCHAR(255),
+    Quantity INT,
+    PRIMARY KEY (OrderID, Product),
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID)
+);
+
+-- Step 4: Insert the item-level details (OrderID, Product, Quantity) into the new OrderItems table
+INSERT INTO OrderItems (OrderID, Product, Quantity)
+SELECT OrderID, Product, Quantity
+FROM OrderDetails;
+
+-- Optional: Drop the original, denormalized table
+DROP TABLE OrderDetails;
